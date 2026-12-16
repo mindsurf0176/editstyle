@@ -34,3 +34,10 @@
 - 에이전트 판단 — 직전 정식 버전은 v0.2.0이고 Python 개발 버전은 0.3.0a3, 플러그인은 0.3.0이므로 v0.3.0으로 맞췄다. Actions는 Node.js 24 사용을 확인한 커밋에 고정했다. 패키지와 태그가 다르면 게시를 중단하고 스킬 사용자도 바로 받을 수 있게 ZIP과 체크섬을 포함했다.
 - 변경 파일 — .github/workflows/ci.yml과 release.yml의 실행 환경 및 게시 절차, pyproject.toml·editstyle/__init__.py·uv.lock의 버전, README.md·README.en.md의 다운로드 링크와 RELEASE_NOTES_v0.3.0.md의 설치·업그레이드 안내.
 - 확인 — uv 잠금 파일 검사, Ruff, Python 74건, JavaScript 6건, 버전 일치·불일치 검사, wheel·소스 배포본·스킬 ZIP 빌드, SHA-256 및 프리셋 11종 원문 대조, 변경분 비밀값 검사 통과. GitHub 게시 결과는 태그 생성 후 별도로 확인한다.
+
+## 2026-12-16 · EditStyle 영어 기본 페이지와 타임라인 배너
+
+- 사용자 요청 — GitHub 첫 화면을 영어로 개편했다.
+- 에이전트 판단 — 처음 방문한 사람이 설치 전 편집 규칙을 직접 읽을 수 있도록 영문 인터뷰 예제를 상단에 배치했다. 기존 링크와 한국어 안내를 유지하고 소스 배포본에도 새 문서와 이미지를 넣었다.
+- 변경 파일 — README.md, README.ko.md, README.en.md, assets/editstyle-header.svg, examples/calm-interview.en.editstyle.md, docs/STYLE_REBOOT.md, MANIFEST.in.
+- 확인 — 공개 GitHub 1440·390·320px에서 이미지 2개와 본문 링크 대상, 페이지 폭을 확인했다. CLI 예제, 라이브러리 저장·지시서 생성·원본 대조, 관련 테스트 14개, 스킬 ZIP 해시, 소스 배포본 빌드가 통과했다. 새 버전은 발행하지 않았다.
