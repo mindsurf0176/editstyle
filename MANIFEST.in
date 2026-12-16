@@ -1,3 +1,6 @@
+include README.ko.md
+include assets/editstyle-header.svg
+include examples/calm-interview.en.editstyle.md
 include README.en.md
 include assets/editstyle-timeline.svg
 prune tests

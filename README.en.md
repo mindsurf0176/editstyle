@@ -4,7 +4,7 @@
 
 <p align="center">
   <strong>Keep the pacing and caption choices you made on the last cut.</strong><br>
-  <a href="README.md">한국어</a> ·
+  <a href="README.ko.md">한국어</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#11-presets">Presets</a> ·
   <a href="skills/editstyle/SKILL.md">Skill</a>

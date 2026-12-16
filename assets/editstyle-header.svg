@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="420" viewBox="0 0 1320 420" role="img" aria-labelledby="title desc">
+  <title id="title">EditStyle</title>
+  <desc id="desc">Video editing rules in Markdown. A timeline pairs three illustrated coastal shots with a caption track and an audio waveform.</desc>
+  <defs>
+    <linearGradient id="night" x2="1" y2=".35"><stop stop-color="#0b101d"/><stop offset="1" stop-color="#161933"/></linearGradient>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#9381ff"/><stop offset=".6" stop-color="#ffaca2"/><stop offset="1" stop-color="#ffda9f"/></linearGradient>
+    <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#63dcf2"/><stop offset="1" stop-color="#4162c1"/></linearGradient>
+    <linearGradient id="sound"><stop stop-color="#52dfff"/><stop offset="1" stop-color="#887bff"/></linearGradient>
+    <pattern id="ticks" width="24" height="15" patternUnits="userSpaceOnUse"><path d="M0 0v10" stroke="#8996b6" stroke-width="3"/></pattern>
+    <clipPath id="shots"><rect width="189" height="148" rx="8"/><rect x="197" width="273" height="148" rx="8"/><rect x="478" width="194" height="148" rx="8"/></clipPath>
+  </defs>
+  <rect width="1320" height="420" rx="24" fill="url(#night)"/>
+  <g font-family="Helvetica Neue,Arial,sans-serif" fill="#f5f8ff">
+    <g transform="translate(51 88) scale(.106)" fill="none">
+  <defs>
+    <linearGradient id="grad1" x1="0" y1="0" x2="1024" y2="1024">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#22D3EE"/>
+    </linearGradient>
+    <linearGradient id="grad2" x1="0" y1="0" x2="1024" y2="1024">
+      <stop offset="0%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#D946EF"/>
+    </linearGradient>
+  </defs>
+  <path d="M256 128 L896 512 L256 896 Z" fill="url(#grad1)"/>
+       but since we can't easily clip in simple SVG without masks,
+       I will just draw the right shifted piece and cover the middle.
+       Actually, I will just draw two polygons so it's fully transparent! -->
+  <path d="M256 128 L480 262 L480 762 L256 896 Z" fill="url(#grad1)"/>
+  <path d="M544 380 L896 592 L544 804 Z" fill="url(#grad2)"/>
+  <path d="M800 120 Q840 220 940 260 Q840 300 800 400 Q760 300 660 260 Q760 220 800 120 Z" fill="url(#grad2)"/>
+  <path d="M150 700 Q170 750 220 770 Q170 790 150 840 Q130 790 80 770 Q130 750 150 700 Z" fill="url(#grad1)"/>
+</g>
+    <text x="172" y="175" font-size="96" font-weight="700" letter-spacing="-5">EditStyle</text>
+    <text x="67" y="251" font-size="43" font-weight="500" letter-spacing="-1">Video editing rules</text>
+    <text x="67" y="305" font-size="43" font-weight="500" letter-spacing="-1">in <tspan fill="#67dbff">Markdown.</tspan></text>
+  </g>
+  <g transform="translate(588 60)">
+    <g fill="#bdc7e4" font-family="Menlo,monospace" font-size="19">
+      <text>00:00</text><text x="224">00:04</text><text x="448">00:08</text><text x="672" text-anchor="end">00:12</text>
+    </g>
+    <rect y="15" width="672" height="13" fill="url(#ticks)"/>
+    <g transform="translate(0 37)" clip-path="url(#shots)">
+      <rect width="672" height="148" fill="url(#sky)"/>
+      <circle cx="365" cy="66" r="39" fill="#fff1c5"/>
+      <path fill="#8b69bc" d="M0 23L110 74 173 49 273 94 396 91 470 62 512 72 612 28 672 32V105H0Z"/>
+      <path fill="#534999" d="M0 19L84 66 124 61 180 83 222 72 312 101H0ZM400 101L458 85 507 89 586 59 627 63 672 37V112H400Z"/>
+      <path fill="url(#sea)" d="M0 96H672V148H0Z"/>
+      <path stroke="#ffe1bc" stroke-width="3" d="M332 99h63m-51 6h42m-57 6h33m4 0h12m-28 7h37m-49 7h31m-9 7h21m-39 6h25"/>
+      <path fill="#232958" d="M0 50L42 64 72 89 127 93 163 111 81 112 119 122 0 137ZM428 105L483 84 526 82 672 42V148H600L559 123Z"/>
+      <g fill="#151933">
+        <path d="M0 110L62 121 174 148H0ZM472 148L559 116 625 100 672 64V148Z"/>
+        <path transform="translate(15 120) scale(1.01)" d="M0 -100L-15 -58H-9L-22 -32H-13L-29 -5H-3V10H3V-5H29L13 -32H22L9 -58H15Z"/>
+        <path transform="translate(45 124) scale(0.79)" d="M0 -100L-15 -58H-9L-22 -32H-13L-29 -5H-3V10H3V-5H29L13 -32H22L9 -58H15Z"/>
+        <path transform="translate(73 134) scale(0.62)" d="M0 -100L-15 -58H-9L-22 -32H-13L-29 -5H-3V10H3V-5H29L13 -32H22L9 -58H15Z"/>
+        <path transform="translate(117 145) scale(0.39)" d="M0 -100L-15 -58H-9L-22 -32H-13L-29 -5H-3V10H3V-5H29L13 -32H22L9 -58H15Z"/>
+        <path transform="translate(575 126) scale(0.57)" d="M0 -100L-15 -58H-9L-22 -32H-13L-29 -5H-3V10H3V-5H29L13 -32H22L9 -58H15Z"/>
+        <path transform="translate(607 117) scale(0.87)" d="M0 -100L-15 -58H-9L-22 -32H-13L-29 -5H-3V10H3V-5H29L13 -32H22L9 -58H15Z"/>
+        <path transform="translate(638 118) scale(1.01)" d="M0 -100L-15 -58H-9L-22 -32H-13L-29 -5H-3V10H3V-5H29L13 -32H22L9 -58H15Z"/>
+        <path transform="translate(668 110) scale(0.67)" d="M0 -100L-15 -58H-9L-22 -32H-13L-29 -5H-3V10H3V-5H29L13 -32H22L9 -58H15Z"/>
+      </g>
+      <path stroke="#373566" stroke-width="3" fill="none" d="M240 31q9 0 13 6q4 -6 13 -6m-2 20q6 0 9 4q3 -4 9 -4"/>
+    </g>
+    <rect y="196" width="420" height="40" rx="7" fill="#5444a0"/>
+    <rect x="428" y="196" width="244" height="40" rx="7" fill="#7963db"/>
+    <path stroke="#d5cbff" stroke-width="5" stroke-linecap="round" d="M19 216h102m13 0h35m14 0h53m209 0h74m12 0h48"/>
+    <rect y="247" width="672" height="58" rx="7" fill="#222f52"/>
+    <path stroke="url(#sound)" stroke-width="3" d="M5 270v12M10 265v22M15 263v26M20 259v34M25 266v20M30 265v22M35 265v22M40 264v24M45 255v42M50 265v22M55 259v34M60 264v24M65 263v26M70 262v28M75 257v38M80 262v28M85 269v14M90 268v16M95 271v10M100 271v10M105 269v14M110 265v22M115 262v28M120 261v30M125 257v38M130 257v38M135 264v24M140 254v44M145 259v34M150 255v42M155 258v36M160 260v32M165 262v28M170 261v30M175 264v24M180 267v18M185 260v32M190 263v26M195 264v24M200 270v12M205 271v10M210 266v20M215 269v14M220 262v28M225 263v26M230 266v20M235 265v22M240 259v34M245 263v26M250 260v32M255 257v38M260 261v30M265 265v22M270 260v32M275 265v22M280 266v20M285 267v18M290 266v20M295 270v12M300 269v14M305 271v10M310 269v14M315 264v24M320 260v32M325 268v16M330 266v20M335 256v40M340 255v42M345 257v38M350 265v22M355 260v32M360 253v46M365 253v46M370 256v40M375 265v22M380 257v38M385 265v22M390 262v28M395 269v14M400 266v20M405 273v6M410 268v16M415 269v14M420 264v24M425 262v28M430 261v30M435 263v26M440 257v38M445 262v28M450 262v28M455 264v24M460 256v40M465 265v22M470 264v24M475 267v18M480 260v32M485 262v28M490 264v24M495 270v12M500 269v14M505 272v8M510 272v8M515 271v10M520 261v30M525 268v16M530 265v22M535 264v24M540 259v34M545 266v20M550 260v32M555 261v30M560 254v44M565 267v18M570 262v28M575 260v32M580 255v42M585 262v28M590 264v24M595 264v24M600 269v14M605 272v8M610 271v10M615 265v22M620 264v24M625 267v18M630 260v32M635 257v38M640 264v24M645 259v34M650 262v28M655 263v26M660 262v28M665 264v24"/>
+    <path stroke="#fff" stroke-width="3" d="M302 20V316"/>
+    <path fill="#fff" d="M291 10h22v13l-11 11-11 -11Z"/>
+  </g>
+</svg>

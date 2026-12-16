@@ -1,6 +1,6 @@
 # editstyle 스킬·MCP 사용 안내
 
-[빠른 시작](../README.md#바로-시작하기) · [프리셋 11종](../README.md#프리셋-11종) · [Montic 연동](../skills/editstyle/references/montic.md)
+[빠른 시작](../README.ko.md#바로-시작하기) · [프리셋 11종](../README.ko.md#프리셋-11종) · [Montic 연동](../skills/editstyle/references/montic.md)
 
 editstyle은 스타일 정보를 제공합니다. Codex·Claude가 이 정보를 읽고 기존
 편집기 연결을 호출합니다. editstyle 자체 모델 호출은 없으며 실제 편집 실행에는
@@ -69,7 +69,7 @@ editstyle read /absolute/path/EDITSTYLE.md
 로컬 파일 내용을 읽으려면 `read`를 사용하고 스타일 ID에 파일 경로를 넣지 않습니다.
 
 공유받은 파일과 직접 만든 파일은 모두 `editstyle library add <file> --id <id>`로
-보관할 수 있습니다. [README의 보관함 예제](../README.md#스타일을-저장하고-다음-영상에-쓰기)를 참고하세요.
+보관할 수 있습니다. [README의 보관함 예제](../README.ko.md#스타일을-저장하고-다음-영상에-쓰기)를 참고하세요.
 CLI와 MCP가 같은 보관함을 읽습니다. `EDITSTYLE_HOME`을 바꿨다면 MCP 프로세스에도
 같은 절대 경로를 환경 변수로 전달하세요. 호스트는 MCP를 통해 보관함을 읽을 수 있으므로
 그 호스트에 제공해도 되는 스타일만 보관하세요.
