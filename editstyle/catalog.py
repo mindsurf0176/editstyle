@@ -178,6 +178,10 @@ def main() -> None:
     scene.add_argument("--saved", action="store_true", help="Look up the ID in the personal library")
     add_library_commands(commands)
     add_reference_command(commands)
+    from editstyle import youtube
+    youtube.options(commands)
+    from editstyle import learn
+    learn.options(commands)
     args = parser.parse_args()
     try:
         if args.command == "list":
@@ -209,6 +213,10 @@ def main() -> None:
                 result = plan_scenes_seconds(style, target, args.pattern, allow_trial=args.allow_trial)
             else:
                 result = plan_scenes(style, target, args.pattern, allow_trial=args.allow_trial)
+        elif args.command == "learn":
+            result = learn.run(args)
+        elif args.command == "youtube":
+            result = youtube.run(args)
         elif args.command == "draft":
             result = run_reference_command(args)
         else:

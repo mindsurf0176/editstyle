@@ -56,9 +56,15 @@ For a reference video, inspect what the available media tools can actually expos
 shot boundaries, sampled frames, transcript and audio. Cite timestamps for observed
 patterns. Still frames alone do not establish pacing, transitions or music timing.
 If the CLI and FFmpeg are already available, `editstyle draft` can record local
-scene-change candidates for review. The command does not verify cuts or supply
-editing preferences. Keep candidate counts and intervals in Evidence until the
+scene-change candidates for review. The command does not verify cuts. For requested automatic
+vlog styling in Montic, add `--auto-vlog`, then import the generated Markdown
+in Studio and preview the individual title, sticker, zoom and sound options.
+Apply to a copy. These are suggested settings based on candidate spacing. Keep candidate counts and intervals in Evidence until the
 user decides which rhythm rules to reuse. Do not silently save the draft to the library.
+For matching existing decorations, prefer Montic timeline extraction. If only
+rendered footage exists, use `--match-library PATH` instead of `--auto-vlog`
+with a trusted Montic library, the match extra and Tesseract (kor and eng).
+Report uncertain matches and unsupported effects. See references/profile.md.
 If the video cannot be inspected, explain that limitation and use a supplied brief
 or observations; never label a guessed profile as extracted.
 

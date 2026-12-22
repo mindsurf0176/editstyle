@@ -16,7 +16,7 @@ from editstyle.catalog import (
     plan_style_effects_seconds,
     read_style,
 )
-from editstyle.reference import reference_draft
+from editstyle.reference import reference_draft, vlog_profile
 from editstyle.scenes import plan_scenes_seconds
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,6 +33,31 @@ def _doc_with_profile(profile: dict) -> str:
 
 
 class ProfileValidationTests(unittest.TestCase):
+    def test_shot_profile_allows_only_known_assets(self):
+        profile = vlog_profile([], None)
+        shot = dict(art="mint", center=.8, height=.1, mark="stars", mx=.7, my=.2,
+                    width=.1, scale=1.05, pop=True)
+        profile["vlog"]["shots"] = [shot, {}]
+        self.assertEqual(read_style(_doc_with_profile(profile))["profile"], profile)
+        for bad in ({"mark": "../path"}, {"height": 0}, {"pop": 1}, {"in": "wipe"},
+                    {"url": "external"}, {"scale": 2}, {"art": "unknown"}):
+            profile["vlog"]["shots"] = [{**shot, **bad}]
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                read_style(_doc_with_profile(profile))
+
+    def test_vlog_draft_defaults_density_and_validation(self):
+        profile = vlog_profile([1, 3, 5], {"true_peak_dbfs": -12})
+        self.assertEqual(read_style(_doc_with_profile(profile))["profile"], profile)
+        self.assertEqual(profile["vlog"], dict(mood="playful", intervalSec=4, stickers=True, zoom=True, sfx=True))
+        self.assertFalse(vlog_profile([1, 3, 5], None)["vlog"]["sfx"])
+        self.assertFalse(vlog_profile([1, 3, 5], {"true_peak_dbfs": 0})["vlog"]["sfx"])
+        self.assertFalse(vlog_profile([0, 8, 16], None)["vlog"]["stickers"])
+        self.assertEqual(vlog_profile([], None)["vlog"]["mood"], "diary")
+        for bad in ({"zoom": 1}, {"mood": "unknown"}, {"intervalSec": 1}, {"url": "external"}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                read_style(_doc_with_profile({**profile, "vlog": {**profile["vlog"], **bad}}))
+
+
     def test_all_eleven_presets_include_valid_profiles(self):
         presets = list_styles()
         self.assertEqual(len(presets), 11)

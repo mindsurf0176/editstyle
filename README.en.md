@@ -78,7 +78,35 @@ Use a local video you have permission to analyze. Install FFmpeg and ffprobe fir
 
 ```bash
 editstyle draft reference.mp4 --name "Interview" -o reference-style.md
+editstyle draft reference.mp4 --name "Travel" --auto-vlog -o travel.md
 ```
+
+Prefer extracting from the Montic timeline when available. For rendered video, install `python -m pip install '.[match]'` from this checkout and provide FFmpeg and Tesseract with Korean and English data. Point the command below to a trusted Montic library. It samples up to 40 shots in the first 120 seconds for eight bundled title styles, four stickers, brief zooms and pop sounds. It cannot recover external fonts or original effect files.
+
+```sh
+editstyle draft reference.mp4 --match-library /path/to/packages/openfilm/library --name Travel -o matched.md
+```
+
+#### Inspect frames and audio
+
+```sh
+editstyle draft reference.mp4 --name Travel --match-library /path/to/packages/openfilm/library \
+  --analysis-dir review --font-dir /path/to/trusted-fonts --include-graphics -o travel-review.md
+```
+
+Use a new review folder. It receives `analysis.json`, candidate transparent PNGs and, when audio is present, three approximate WAV stems for dialogue, music and effects. Review locally. PNGs can retain background pixels and sounds can bleed between stems.
+
+The first 120 seconds supply up to 40 shots. Title and camera motion use up to three seconds per shot at 12 fps. Fades, dissolves, brightness, contrast and saturation are estimates. Optional `--font-dir` compares light caption glyphs with up to 64 trusted font files. Install the selected family on the editing machine. Omit `--include-graphics` to keep new silhouettes out of the portable profile. Import the Markdown into Montic and preview a copy.
+
+For a clean Montic project with matching cuts, words and music, refine the profile against the reference at 30 fps. Use normal-speed cuts of 1.3–30 seconds and a stage up to 1920 pixels per side. Supply a trusted Montic source checkout with its dependencies and Playwright Chromium installed. Refinement omits the global grade to avoid grading the same footage twice.
+
+```sh
+python -m editstyle.refine --video reference.mp4 --project clean-project --style travel-review.md \
+  --montic /path/to/video-genex --output refined.md
+```
+
+
+In Montic Studio with vlog support, import `travel.md` to review fonts and motion for editable titles, stickers, zooms and sound accents on a copy. Suggestions use visual-change intervals. The tool does not extract fonts or sound samples.
 
 The draft records possible scene changes in the first **120 seconds** and adds silence and loudness observations when available. Check the timestamps against the footage before turning observations into rules. Flashes and camera motion can look like cuts. The draft stays outside your library until you add it. It omits the video and its local path.
 
@@ -115,3 +143,52 @@ The resulting `dist/skills/editstyle-skill.zip` includes the skill, template, re
 </details>
 
 [Experimental companion](docs/COMPANION.md) · [Premiere and Resolve extensions](docs/PLUGINS.md) · [Legacy CutAI](docs/LEGACY_CUTAI.md) · [License](LICENSE)
+
+## Save a reusable video style
+
+In Montic, open **Edit Styles**, choose a video or paste a public YouTube link, and save it. In another project, select the saved entry in your library, review the applicable effects and apply to a new timeline. The original clip is not required. Caption looks use the target's existing editable text or WebVTT. A flattened caption in the target cannot be replaced automatically.
+
+The CLI writes a new profile to the shared personal library on every run.
+
+```sh
+editstyle learn ./reference.mp4
+editstyle learn 'https://youtu.be/Dnzc3SZLWIk' --montic ../video-genex
+```
+
+Use the matching Montic and EditStyle source checkouts side by side. In EditStyle, install the match extra in `.venv` with `uv venv` and `uv pip install -e '.[match]'`. Set `EDITSTYLE_SOURCE` and `EDITSTYLE_PYTHON` to trusted paths for a different checkout or interpreter. Local decoding requires FFmpeg and ffprobe. Public playback uses Chrome and the Montic Playwright dependencies, up to one hour. Install Tesseract with Korean and English data for font matching. Profiles contain estimated visual settings and may include pixel cutouts, plus the file stem or video ID. Temporary media is removed after analysis. Audio, transcripts and proprietary plugin data are excluded. Check the cutouts before sharing a style.
+
+## Sample a public YouTube reference
+
+Install the EditStyle `match` extra, Chrome and the Node dependencies in a trusted Montic checkout. From the EditStyle checkout, run
+
+```sh
+editstyle youtube 'https://youtu.be/OA4HJCyNl0g' --montic ../video-genex -o diary.md
+```
+
+Import the Markdown into Montic and preview on a copy with existing text clips. The signed-out player samples up to eight six-second windows. Inspect the evidence timestamps before accepting estimates. Playback restrictions can prevent analysis. Unsampled edits, original fonts, layers and audio cannot be recovered this way.
+
+### Scan the full timeline
+
+```sh
+editstyle youtube 'https://youtu.be/OA4HJCyNl0g' --continuous --montic ../video-genex -o full.md
+```
+
+Use this mode for videos up to one hour when a short sample misses reactions. Two signed-out Chrome pages scan 24-second sections at about four frames per second. Keep temporary disk space available alongside the output. The report includes actual sample intervals and possible cuts. Montic maps up to 40 ordered treatments onto existing shots. Check the result before export. Short flashes may fall between samples, and camera motion may resemble an edit. Target words, edit points and audio stay in place.
+
+### Inspect frames and separate audio
+
+Use a new output directory for each reference. Install the match extra, Korean and English Tesseract language data, Chrome and the Montic checkout dependencies. Use `--montic` if the checkout is elsewhere.
+
+```sh
+editstyle youtube 'https://youtu.be/OA4HJCyNl0g' --precision-dir tracks --target-shots 55 -o detail.md
+```
+
+Precision mode scans the entire video by default. Use `--start` and `--seconds` for a range of at least one second. Long scans checkpoint roughly every 40 seconds. Retry an interrupted capture with the same arguments to reuse completed sections. The Markdown selects up to 40 treatments by default, or specify `--target-shots` (3–128). Detailed observations stay in `tracks/sections`. Use `--font-dir` to add up to 64 trusted local font files. Keep the signed-out player accessible. Unavailable audio, ads or stalled playback can interrupt capture. This mode runs separately from `--continuous`.
+
+YouTube analysis estimates a camcorder opening from repeated recording lights and corner labels in the first minute. Montic rebuilds the PLAY/REC display and running timecode with stickers enabled, scaling the opening to the target edit. It also estimates the dominant dark strip behind white lower captions. Editable lower titles use the measured position, size, padding and opacity. WebVTT uses the caption track settings for color, background, size and position. These estimates do not recover original graphics or tape noise.
+
+For paired photo cutouts in the bottom corners of a browser-style opening, the profile stores portrait slots. With stickers enabled, Montic on macOS samples local MOV, MP4 or M4V clips on the target timeline and fills up to two slots with monochrome cutouts. Missing portraits stay empty. Check for repeated or unintended people. The analysis folder retains reference PNGs and the derived project embeds the selected portraits.
+
+Import the Markdown on a copy of the target timeline. Each two-second window supplies one treatment. The opening analysis can span six seconds. The profile includes compact indexed sticker pixels and measured motion, so inspect it before sharing. Font files and recognized words are omitted. Only a clear font match is applied. A target machine needs the selected font.
+
+The output directory contains transparent PNG cutouts when detected, `measurements.json` with observed timestamps, gaps, tracking scores and font candidates, plus stereo `music.wav`, `effects.wav` and `dialogue.wav`. These are spectral estimates. Percussion, voices and effects can bleed into each other. Audition the tracks separately. Applying the style keeps target audio. Camera motion, occlusion and dropped frames limit tracking. Montic interpolates supported position and scale keys and preserves existing clip animations.

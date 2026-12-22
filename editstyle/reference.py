@@ -152,7 +152,28 @@ def audio_observations(video: Path, duration: float | None = None) -> dict | Non
     }
 
 
-def reference_draft(video: Path, name: str) -> tuple[str, int]:
+def vlog_profile(candidates: list[float], audio: dict | None) -> dict:
+    """Map candidate density to editorial suggestions without claiming font or sound recognition."""
+    gaps = [b - a for a, b in zip(candidates, candidates[1:], strict=False)]
+    interval = median(gaps) if len(gaps) >= 2 else None
+    mood = "diary"
+    if interval is not None:
+        if interval < 3.5:
+            mood = "playful"
+        elif interval >= 7:
+            mood = "cinema"
+    peak = (audio or {}).get("true_peak_dbfs")
+    return {
+        "version": 1, "parameterOrigin": "estimated-from-reference",
+        "vlog": {
+            "mood": mood, "intervalSec": round(max(3, min(18, 2 * interval)), 2) if interval else 8,
+            "stickers": mood != "cinema", "zoom": True,
+            "sfx": mood == "playful" and peak is not None and peak < -1,
+        },
+    }
+
+
+def reference_draft(video: Path, name: str, *, auto_vlog: bool = False, match_library: Path | None = None, analysis_dir: Path | None = None, font_dir: Path | None = None, include_graphics=False) -> tuple[str, int]:
     title = style_title(name)
     candidates = scene_candidates(video)
     media = probe_media(video)
@@ -201,11 +222,96 @@ def reference_draft(video: Path, name: str) -> tuple[str, int]:
         "- Note: Measured media and audio figures are observations only, not automatic editing instructions.",
         "",
     ]
+    if match_library:
+        try:
+            from editstyle.match import analyze
+        except ImportError as exc:
+            raise ValueError(
+                "Install editstyle[match] and Tesseract (kor+eng) to match a Montic library."
+            ) from exc
+        duration = min(SCAN_SECONDS, (media or {}).get("duration") or SCAN_SECONDS)
+        try:
+            shots, groups = analyze(
+                video,
+                match_library,
+                candidates,
+                duration,
+                DEMUXERS[video.suffix.lower()],
+                (media or {}).get("has_audio"),
+                analysis_dir,
+                font_dir,
+                include_graphics,
+            )
+        except (subprocess.SubprocessError, OSError) as exc:
+            raise ValueError(
+                "Cannot analyze frames. Check Tesseract, the video and the Montic library folder."
+            ) from exc
+        if not any(shots) and not groups:
+            raise ValueError("No matching Montic styles found. Try another reference clip.")
+        profile = vlog_profile(candidates, audio)
+        profile.update(groups)
+        profile["vlog"].update(
+            shots=shots,
+            stickers=any("mark" in c for c in shots),
+            zoom=any("scale" in c for c in shots),
+            sfx=any(c.get("pop") for c in shots),
+        )
+        lines = [line for line in lines if not line.startswith("- Not assessed:")]
+        lines += [
+            f"- Sampled {len(shots)} candidate shots. Matches are estimates against bundled Montic assets.",
+            (
+                "- Analysis estimates motion, transitions, and color. Inspect the local report before applying. Font names require local installation. No audio files embedded."
+                if analysis_dir
+                else "- Only Montic pop sounds are matched. No source audio, exact font identity, original motion keyframes or transition types recovered."
+            ),
+            "",
+            "## Profile",
+            "",
+            "```editstyle-profile",
+            json.dumps(profile, indent=2),
+            "```",
+            "",
+        ]
+    elif auto_vlog:
+        profile = vlog_profile(candidates, audio)
+        lines += [
+            "## Profile",
+            "",
+            "Montic vlog suggestions based on candidate spacing. Mood, decoration spacing and sound",
+            "are editing choices. No fonts, stickers or sound recordings were extracted.",
+            "",
+            "```editstyle-profile",
+            json.dumps(profile, indent=2),
+            "```",
+            "",
+        ]
     return "\n".join(lines), len(candidates)
 
 
 def add_reference_command(commands) -> None:
-    draft = commands.add_parser("draft", help="Draft a style from a local reference video (requires FFmpeg)")
+    draft = commands.add_parser(
+        "draft", help="Draft a style from a local reference video (requires FFmpeg)"
+    )
+    mode = draft.add_mutually_exclusive_group()
+    mode.add_argument("--match-library", type=Path, help="Match frames to a trusted Montic library")
+    mode.add_argument(
+        "--auto-vlog",
+        action="store_true",
+        help="Suggest a Montic vlog profile for preview and application",
+    )
+    draft.add_argument(
+        "--analysis-dir",
+        type=Path,
+        help="New folder for local measurements, PNGs and separated WAVs",
+    )
+    draft.add_argument(
+        "--font-dir", type=Path, help="Trusted local TTF/OTF candidates for title matching"
+    )
+    draft.add_argument(
+        "--include-graphics",
+        action="store_true",
+        help="Embed simplified silhouettes of detected graphics in the profile",
+    )
     draft.add_argument("video", type=Path)
     draft.add_argument("--name", required=True, help="Display name for the new style")
     draft.add_argument("--output", "-o", type=Path, default=Path("EDITSTYLE.md"))
@@ -214,6 +320,47 @@ def add_reference_command(commands) -> None:
 def run_reference_command(args) -> dict:
     if args.output.exists() or args.output.is_symlink():
         raise ValueError(f"Output already exists: {args.output}. Choose a different output path.")
-    markdown, count = reference_draft(args.video, args.name)
-    write_output(args.output, markdown)
-    return {"path": str(args.output), "candidate_count": count, "review_required": True}
+    import tempfile
+    from contextlib import ExitStack
+
+    directory = getattr(args, "analysis_dir", None)
+    font_dir = getattr(args, "font_dir", None)
+    graphics = getattr(args, "include_graphics", False)
+    library = getattr(args, "match_library", None)
+    if (font_dir or graphics) and not directory:
+        raise ValueError("--font-dir and --include-graphics require --analysis-dir")
+    with ExitStack() as stack:
+        temp = None
+        if directory:
+            if not library:
+                raise ValueError("--analysis-dir requires --match-library")
+            if (
+                directory.exists()
+                or directory.is_symlink()
+                or directory.resolve() in (args.output.resolve(), *args.output.resolve().parents)
+            ):
+                raise ValueError("Choose an unused analysis folder separate from the output.")
+            directory.parent.mkdir(parents=True, exist_ok=True)
+            temp = Path(stack.enter_context(tempfile.TemporaryDirectory(dir=directory.parent)))
+        markdown, count = reference_draft(
+            args.video,
+            args.name,
+            auto_vlog=getattr(args, "auto_vlog", False),
+            match_library=library,
+            analysis_dir=temp,
+            font_dir=font_dir,
+            include_graphics=graphics,
+        )
+        if temp:
+            from editstyle.catalog import read_style
+
+            read_style(markdown)
+        write_output(args.output, markdown)
+        if temp:
+            temp.rename(directory)
+    return {
+        "path": str(args.output),
+        "candidate_count": count,
+        "review_required": True,
+        **({"analysis": str(directory)} if directory else {}),
+    }
