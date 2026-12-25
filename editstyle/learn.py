@@ -240,6 +240,18 @@ def _resume(start):
     return Path(cache) / f"part-{int(start)}.json" if cache else None
 
 
+def _learn_intervals(duration):
+    """Bound long-form reference scans to a contiguous opening span (default 90s, 0 = full) so
+    multi-minute YouTube URLs finish promptly without distorting per-minute cut/overlay densities."""
+    raw = (os.getenv("EDITSTYLE_MAX_LEARN_SEC") or "90").strip()
+    try:
+        cap = float(raw)
+    except ValueError:
+        cap = 90.0
+    effective = min(duration, cap) if cap > 0 else duration
+    return longform.intervals(0, max(1.0, effective))
+
+
 def _local(path, scratch):
     # No playlist, nested URL or network access for a local reference.
     flags = [
@@ -273,7 +285,7 @@ def _local(path, scratch):
     duration = float(stream.get("duration") or info.get("format", {}).get("duration", 0))
     if not math.isfinite(duration) or duration < 1 or stream["width"] * stream["height"] > 36000000:
         raise ValueError("Invalid video dimensions or duration.")
-    for start, end in longform.intervals(0, duration):
+    for start, end in _learn_intervals(duration):
         if (saved := _resume(start)) and saved.is_file():
             yield None, start, end, []
             continue
@@ -323,7 +335,7 @@ def _precise_player(key, montic, scratch):
     duration = longform.duration(sampler, key)
     if duration > 3600:
         raise ValueError("Playback limit is one hour")
-    for i, (start, end) in enumerate(longform.intervals(0, duration)):
+    for i, (start, end) in enumerate(_learn_intervals(duration)):
         if (saved := _resume(start)) and saved.is_file():
             yield None, start, end, []
             continue
@@ -361,7 +373,7 @@ def _player(key, montic, scratch):
     ):
         raise ValueError("Incomplete player scan.")
     cursor = 0
-    for start, end in longform.intervals(0, duration):
+    for start, end in _learn_intervals(duration):
         if (saved := _resume(start)) and saved.is_file():
             while cursor < len(samples) and samples[cursor][0] < end:
                 samples[cursor][1].unlink()

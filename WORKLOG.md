@@ -260,3 +260,21 @@
 - 변경 파일 — `editstyle/profile.py`, `WORKLOG.md`.
 - 확인 — `.venv/bin/python -m unittest discover -s tests -p "test_profile.py" -v` 및 `test_universal_style.py` 통과; 최신 `editstyle` 바이너리가 Apple 공증 `Montic.app`에 번들됨.
 - 남은 일 — 없음.
+
+
+## 2026-12-25 · FFmpeg 8 VFR 중복 PTS 크래시 수정 (`editstyle/signals.py`)
+
+- **사용자 요청**: Montic EditStyle 4개 장르 교차 테스트 중 실제 유튜브 요리 쇼츠(`https://youtu.be/0cvI3iAk8Z0`, 333만 뷰) 학습 실패 원인 수정.
+- **에이전트 판단**: `signals.py` 1083행의 `-fps_mode passthrough`가 VFR YouTube MP4의 중복 PTS를 `image2`/`mjpeg`(`fine-%d.jpg`) 인코더로 그대로 전달해 FFmpeg 8에서 `Invalid pts (1) <= last (1)` (`exit -22`)로 중단되는 것을 확인했다. `-fps_mode vfr` 및 `-vf ...,setpts=N`으로 수정해 프레임 드롭 없이 단조 증가 PTS를 보장하도록 변경했다.
+- **변경 파일**: `editstyle/signals.py`, `WORKLOG.md`.
+- **확인**: `py_compile` 통과, `montic style learn https://youtu.be/0cvI3iAk8Z0 --id test-kr-cooking --audio` 1분 19초 만에 정상 학습(`ok: true`, `test-kr-cooking.md` 생성) 확인. `editstyle` 전체 pytest 스위트 및 커밋·푸시는 실행하지 않음.
+- **남은 일**: 10분 이상 장편 URL 학습 시간 단축 검토 및 변경분 커밋·푸시(요청 시).
+
+
+## 2026-12-26 · 장편 URL 90초 연속 대표 구간 샘플링 추가 (`editstyle/learn.py`)
+
+- **사용자 요청**: 10분 이상 장편 유튜브 URL 학습 시간 단축 및 EditStyle 변경분 커밋·푸시.
+- **에이전트 판단**: `longform.compile_style`이 `records[-1]["interval"][1] - records[0]["interval"][0]`로 분당 컷·오버레이 밀도를 계산하므로, 비연속 샘플링 대신 연속 대표 구간 `[0, min(duration, EDITSTYLE_MAX_LEARN_SEC)]`(기본 `90초`, `0`이면 전체 스캔)을 반환하는 `_learn_intervals(duration)`을 `learn.py`에 추가해 밀도 왜곡 없이 학습 시간을 단축했다.
+- **변경 파일**: `editstyle/learn.py`, `WORKLOG.md`.
+- **확인**: `py_compile` 통과, 10분 45초 유튜브 브이로그(`https://youtu.be/a2UuCFM3aUs`, 이전 12분+ 미완료)를 `montic style learn`으로 `217s` 만에 학습 성공(`ok: true`, `dissolves: 10`, `center: 0.84`) 확인. 전체 pytest 스위트는 실행하지 않음.
+- **남은 일**: 없음.
