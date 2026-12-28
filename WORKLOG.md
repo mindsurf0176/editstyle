@@ -260,3 +260,11 @@
 - 변경 파일 — `editstyle/profile.py`, `WORKLOG.md`.
 - 확인 — `.venv/bin/python -m unittest discover -s tests -p "test_profile.py" -v` 및 `test_universal_style.py` 통과; 최신 `editstyle` 바이너리가 Apple 공증 `Montic.app`에 번들됨.
 - 남은 일 — 없음.
+
+
+## 2026-12-28 · Google Antigravity Remote Agents용 .agents/environment.json 추가
+- 사용자 요청 — `mindsurf0176/editstyle` 저장소에 Google Antigravity Remote Agents(Linux 클라우드 샌드박스)용 `.agents/environment.json`을 작성·검증하고 원격 기본 브랜치(`master`)에 fast-forward 푸시한다.
+- 에이전트 판단 — 읽기 전용 `/usr` 환경과 `uv.lock`에 `match` extra가 없는 상태를 고려해 `sudo apt-get`이나 `uv sync` 대신 저장소 루트 `.venv`에 `.[app,mcp,match,dev]`를 editable 설치하는 단일 POSIX 셸 명령을 `"install"`에 구성했다. `opentimelineio==0.18.1` Linux 휠 지원 범위(`cp310`–`cp313`)와 CI Python 매트릭스에 맞춰 `uv` 사용 시 `--python '>=3.10,<3.14'`를 지정하고, `uv`가 없는 환경에서는 `python3.13`–`python3.10` 순으로 폴백하도록 했다. 주력 실행 방식이 CLI·stdio MCP·스킬 번들이고 `editstyle-app`은 실험용 로컬 보조앱, `desktop/`은 레거시 macOS Tauri 앱이므로 `"terminals"`와 `desktop/` 의존성 설치는 생략했다.
+- 변경 파일 — `.agents/environment.json`, `WORKLOG.md`.
+- 확인 — `.agents/environment.json` JSON 파싱·시크릿 패턴 0건·`sh -n` 문법 검사 통과, `"install"` 명령 2회 연속 실행(멱등성 및 `uv.lock` 무변경 확인), `.venv/bin/editstyle list` 실행, `.venv/bin/python -m unittest` 13개 테스트 모듈(98건 중 97건 통과·1건 스킵) 및 `node --test tests/test_premiere.cjs`(6/6 통과) 확인. 실제 Antigravity Linux 클라우드 샌드박스 기동 및 `uv` 미설치 폴백 경로 실실행은 로컬 macOS 환경 특성상 미실행.
+- 남은 일 — 없음.
