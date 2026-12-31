@@ -66,6 +66,45 @@ class StyleBridgeTests(unittest.TestCase):
         self.assertIn("Audio", result["unspecified_sections"])
         self.assertIn("## Audio", result["sections"][0]["content"])
 
+    def test_indented_effect_example_remains_inert_in_cli(self):
+        text = (
+            "# Personal style\n> EDITSTYLE v1\n## Effects\n\n"
+            "    ```editstyle-effects\n    example only\n    ```\n\n"
+            "## Rules\n- Keep meaningful pauses.\n"
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "style.md"
+            path.write_text(text, encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, "-m", "editstyle.catalog", "read", str(path)],
+                cwd=ROOT, capture_output=True, text=True, check=False,
+            )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        parsed = json.loads(result.stdout)
+        self.assertNotIn("effect_recipe", parsed)
+        self.assertEqual([section["heading"] for section in parsed["sections"]], ["Effects", "Rules"])
+        self.assertTrue(parsed["sections"][0]["content"].startswith("    ```editstyle-effects"))
+
+    def test_indented_fence_marker_does_not_hide_following_section(self):
+        text = (
+            "# Personal style\n> EDITSTYLE v1\n## Rules\n\n"
+            "    ~~~markdown\n    An illustrative snippet, not a fence opener.\n\n"
+            "## Audio\n- Keep speech.\n"
+        )
+        result = read_style(text)
+        self.assertEqual([section["heading"] for section in result["sections"]], ["Rules", "Audio"])
+
+    def test_indented_fence_marker_does_not_close_real_fence(self):
+        text = (
+            "# Personal style\n> EDITSTYLE v1\n## Rules\n"
+            "   ~~~markdown\n    ~~~\n## Audio\n- Literal example\n   ~~~\n"
+            "## Visual\n- Keep natural color.\n"
+        )
+        result = read_style(text)
+        self.assertEqual([section["heading"] for section in result["sections"]], ["Rules", "Visual"])
+        self.assertIn("## Audio", result["sections"][0]["content"])
+        self.assertIn("Audio", result["unspecified_sections"])
+
     def test_arbitrary_paths_are_not_style_ids(self):
         for value in ("../../README", "/etc/passwd", "missing"):
             with self.assertRaises(ValueError):

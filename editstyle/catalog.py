@@ -8,7 +8,13 @@ import re
 import sys
 from pathlib import Path
 
-from editstyle.effects import load_structured_json, plan_effects, plan_effects_seconds, read_effects
+from editstyle.effects import (
+    FENCE,
+    load_structured_json,
+    plan_effects,
+    plan_effects_seconds,
+    read_effects,
+)
 from editstyle.profile import read_profile
 from editstyle.scenes import plan_scenes, plan_scenes_seconds, read_scene_recipe
 
@@ -31,12 +37,12 @@ def read_style(markdown: str) -> dict:
     current = None
     fence = None
     for line in markdown.splitlines():
-        stripped = line.strip()
-        boundary = re.match(r"^(`{3,}|~{3,})", stripped)
+        boundary = FENCE.fullmatch(line)
         if fence:
             if current is not None:
                 current["lines"].append(line)
-            if re.fullmatch(re.escape(fence[0]) + "{" + str(len(fence)) + r",}\s*", stripped):
+            if (boundary and not boundary[2].strip() and boundary[1][0] == fence[0]
+                    and len(boundary[1]) >= len(fence)):
                 fence = None
             continue
         if boundary:
@@ -60,7 +66,9 @@ def read_style(markdown: str) -> dict:
         "name": name,
         "markdown": markdown,
         "sections": [
-            {"heading": section["heading"], "content": "\n".join(section["lines"]).strip()}
+            # Keep indentation: stripping the first code line can turn an
+            # indented example into an active structured fence.
+            {"heading": section["heading"], "content": "\n".join(section["lines"]).strip("\n")}
             for section in sections
         ],
         "unspecified_sections": [name for name in SECTIONS if name.lower() not in present],
