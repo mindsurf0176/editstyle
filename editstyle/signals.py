@@ -130,48 +130,49 @@ def sound(path, start, duration, root):
     hit_kinds = []
     for i in range(2, len(e) - 1):
         baseline = float(np.median(e[max(0, i - 6) : i]))
-        if e[i] > max(0.008, 2.5 * baseline, e[i - 1], e[i + 1]):
-            if not hits or i - hits[-1] >= 5:
-                hits.append(i)
-                kind = "pop"
-                if eff_pcm is not None and len(eff_pcm) >= 1600:
-                    s0 = max(0, i * 1600 - 400)
-                    s1 = min(len(eff_pcm), i * 1600 + 2800)
-                    seg = eff_pcm[s0:s1]
-                    if len(seg) >= 256:
-                        mono = seg[::2] if len(seg) >= 512 else seg
-                        spec = np.abs(np.fft.rfft(mono * np.hanning(len(mono)))) + 1e-9
-                        freqs = np.fft.rfftfreq(len(mono), d=1.0 / rate)
-                        power = spec**2
-                        total_p = float(np.sum(power))
-                        if total_p > 1e-12:
-                            low_ratio = float(np.sum(power[freqs < 350])) / total_p
-                            centroid = float(np.sum(freqs * power)) / total_p
-                            flatness = float(np.exp(np.mean(np.log(spec))) / np.mean(spec))
-                            wide = (
-                                i + 2 < len(e)
-                                and e[i + 1] > e[i] * 0.45
-                                and e[i + 2] > e[i] * 0.25
-                            )
-                            rising = (
-                                i >= 3
-                                and e[i] > e[i - 1] > e[i - 2] > e[i - 3] * 1.15
-                                and e[i - 1] > e[i] * 0.35
-                            )
-                            ultra_short = i + 1 < len(e) and e[i + 1] < e[i] * 0.25
-                            if rising and flatness > 0.20:
-                                kind = "riser"
-                            elif low_ratio > 0.48:
-                                kind = "impact"
-                            elif flatness > 0.38 or (wide and flatness > 0.24):
-                                kind = "whoosh"
-                            elif ultra_short and centroid > 1800.0 and flatness > 0.24:
-                                kind = "click"
-                            elif centroid > 1800.0 and flatness < 0.18 and i + 1 < len(e) and e[i + 1] > e[i] * 0.30:
-                                kind = "ding"
-                            elif centroid > 2600.0:
-                                kind = "chime"
-                hit_kinds.append(kind)
+        if e[i] > max(0.008, 2.5 * baseline, e[i - 1], e[i + 1]) and (
+            not hits or i - hits[-1] >= 5
+        ):
+            hits.append(i)
+            kind = "pop"
+            if eff_pcm is not None and len(eff_pcm) >= 1600:
+                s0 = max(0, i * 1600 - 400)
+                s1 = min(len(eff_pcm), i * 1600 + 2800)
+                seg = eff_pcm[s0:s1]
+                if len(seg) >= 256:
+                    mono = seg[::2] if len(seg) >= 512 else seg
+                    spec = np.abs(np.fft.rfft(mono * np.hanning(len(mono)))) + 1e-9
+                    freqs = np.fft.rfftfreq(len(mono), d=1.0 / rate)
+                    power = spec**2
+                    total_p = float(np.sum(power))
+                    if total_p > 1e-12:
+                        low_ratio = float(np.sum(power[freqs < 350])) / total_p
+                        centroid = float(np.sum(freqs * power)) / total_p
+                        flatness = float(np.exp(np.mean(np.log(spec))) / np.mean(spec))
+                        wide = (
+                            i + 2 < len(e)
+                            and e[i + 1] > e[i] * 0.45
+                            and e[i + 2] > e[i] * 0.25
+                        )
+                        rising = (
+                            i >= 3
+                            and e[i] > e[i - 1] > e[i - 2] > e[i - 3] * 1.15
+                            and e[i - 1] > e[i] * 0.35
+                        )
+                        ultra_short = i + 1 < len(e) and e[i + 1] < e[i] * 0.25
+                        if rising and flatness > 0.20:
+                            kind = "riser"
+                        elif low_ratio > 0.48:
+                            kind = "impact"
+                        elif flatness > 0.38 or (wide and flatness > 0.24):
+                            kind = "whoosh"
+                        elif ultra_short and centroid > 1800.0 and flatness > 0.24:
+                            kind = "click"
+                        elif centroid > 1800.0 and flatness < 0.18 and i + 1 < len(e) and e[i + 1] > e[i] * 0.30:
+                            kind = "ding"
+                        elif centroid > 2600.0:
+                            kind = "chime"
+            hit_kinds.append(kind)
     info = dict(
         method=method,
         music=float(np.mean(levels["music"])),
@@ -315,7 +316,7 @@ def measure(root, times, report, path):
                     if float(edge_all.std(axis=0).max()) < 9.0:
                         b_col = np.median(edge_all, axis=0)
                         max_thick = int(min_dim * 0.12)
-                        def _border_depth(strip_bgr):
+                        def _border_depth(strip_bgr, b_col=b_col):
                             # strip_bgr: (depth, length, 3)
                             diffs = np.max(np.abs(strip_bgr.astype(np.float32) - b_col), axis=2).mean(axis=1)
                             non_match = np.flatnonzero(diffs > 14.0)
